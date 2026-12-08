@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>منصة الخدمات المساندة · نموذج عرض</title>
+<meta name="claude:search" content="نموذج عرض تفاعلي لمنصة إدارة الخدمات المساندة بالعربية: طلبات واعتمادات وصيانة وأصول وعهد مركبات. يختار الزائر دورًا مثل موظف أو مدير أو مشتريات أو فني صيانة ويرى واجهته ويحرّك الطلبات بين المراحل. تصميم أبيض بشريط جانبي وأخضر مع لمسة برتقالية، وكل البيانات وهمية.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a calm, shipped internal tool (Fluent-like), Arabic RTL, nothing decorative.
+   IDEA: the paper approval form turned into a live inbox: every request shows where it stopped.
+   PICTURE: the role picker, then the task inbox and the stage bar of each request.
+   COLOUR and TYPE: white sidebar, green #286744 primary, orange #C76822 accent, IBM Plex Sans Arabic 16px.
+   LAYOUT: sidebar + main column; under 860px the sidebar becomes a top bar. */
+:root{color-scheme:light;--g:#286744;--g2:#1F5636;--gl:#E4F1E9;--o:#C76822;--ol:#FBEEE3;--ink:#1F2933;--ink2:#3A4757;--mut:#5B6675;--line:#E1E5EA;--line2:#EEF1F4;--bg:#F4F7F5;--red:#A4262C;--redl:#FDE7E9}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'IBM Plex Sans Arabic',system-ui,sans-serif;overflow-x:clip}
+a{color:var(--g)}a:hover{color:var(--g2)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #7FB596;outline-offset:2px}
+h1,h2,h3{margin:0;line-height:1.3}
+.muted{color:var(--mut);font-size:14px}
+.demo{background:#1F2933;color:#fff;font-size:14px;padding:8px max(2vw,14px);display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center}
+.demo b{color:#FFD2AE;font-weight:600}
+.demo .sp{flex:1}
+.demo button,.demo select{background:transparent;border:1px solid #5B6675;color:#fff;border-radius:6px;min-height:34px;padding:0 10px;cursor:pointer}
+.demo select option{color:#1F2933}
+.shell{display:flex;min-height:calc(100vh - 42px)}
+aside{width:240px;flex:none;background:#fff;border-inline-end:1px solid var(--line);padding:20px 14px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:12px;padding:2px 8px 18px}
+.brand strong{display:block;font-size:17px}.brand span{color:var(--g);font-size:13px;font-weight:500}
+.nav{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;color:var(--ink2);text-decoration:none;font-size:15px;min-height:44px}
+.nav:hover{background:#F1F6F2;color:var(--g)}
+.nav.on{background:var(--gl);color:var(--g2);font-weight:600}
+.nav svg{flex:none}
+.badge{margin-inline-start:auto;background:var(--o);color:#fff;border-radius:999px;font-size:12px;padding:0 8px;font-weight:600}
+.me{border-top:1px solid var(--line);margin-top:8px;padding:12px 8px 0;font-size:14px}
+.me b{display:block}.me a{font-size:13px;color:var(--mut)}
+main{flex:1;padding:24px clamp(16px,3vw,36px) 48px;display:flex;flex-direction:column;gap:20px;max-width:1280px}
+.top{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:flex-end;justify-content:space-between}
+.top h1{font-size:26px}
+.card{background:#fff;border:1px solid var(--line);border-radius:10px}
+.pad{padding:18px 20px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:14px}
+.kpi{background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px 18px;text-decoration:none;color:var(--ink);display:flex;flex-direction:column;gap:2px}
+.kpi:hover{border-color:var(--g)}
+.kpi strong{font-size:30px;line-height:1.2}
+.cols{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-start}
+.c3{flex:3 1 520px}.c2{flex:2 1 320px}
+.hd{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:16px 18px}
+.hd h2{font-size:18px}
+.row{display:flex;align-items:center;gap:12px;padding:13px 18px;border-top:1px solid var(--line2);text-decoration:none;color:var(--ink)}
+a.row:hover{background:#FAFCFB}
+.row .t{flex:1;display:flex;flex-direction:column}
+.row .t strong{font-size:15px;font-weight:600}
+.chip{display:inline-flex;align-items:center;gap:6px;border-radius:999px;padding:2px 10px;font-size:13px;font-weight:500;white-space:nowrap}
+.c-open{background:var(--ol);color:#8A4310}.c-done{background:#E6F4EA;color:#0E6B37}.c-rej{background:var(--redl);color:var(--red)}.c-info{background:var(--gl);color:var(--g2)}.c-gray{background:#EEF1F4;color:#3A4757}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:6px;font-size:15px;font-weight:600;cursor:pointer;border:1px solid #D5DBE3;background:#fff;color:var(--ink);text-decoration:none}
+.btn:hover{background:#F6F8F7}
+.btn.pri{background:var(--g);border-color:var(--g);color:#fff}.btn.pri:hover{background:var(--g2)}
+.btn.rej{color:var(--red);border-color:#E7B4B8}.btn.rej:hover{background:var(--redl)}
+.btn.sm{min-height:36px;padding:0 12px;font-size:14px}
+.empty{padding:28px 18px;text-align:center;color:var(--mut);border-top:1px solid var(--line2)}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{font-weight:600;color:var(--mut);font-size:13px;text-align:start;padding:10px 14px;background:#FAFBFC;border-bottom:1px solid var(--line)}
+td{padding:11px 14px;border-bottom:1px solid var(--line2);vertical-align:middle}
+tr.click{cursor:pointer}tr.click:hover td{background:#FAFCFB}
+.scroll{overflow-x:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:6px}
+.tab{border:1px solid var(--line);background:#fff;border-radius:999px;padding:4px 14px;min-height:36px;cursor:pointer;font-size:14px}
+.tab.on{background:var(--g);border-color:var(--g);color:#fff}
+.filters{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+.inp,select.inp,textarea.inp{border:1px solid #D5DBE3;border-radius:6px;padding:8px 10px;min-height:42px;background:#fff;font-size:16px;width:100%}
+.search{max-width:320px}
+label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:500}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px 18px}
+.stages{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.stages li{display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px}
+.stages .ln{display:flex;align-items:center;width:100%;gap:6px}
+.stages .ln i{flex:1;height:3px;border-radius:2px;background:var(--line)}
+.stages .ln i.g{background:var(--g)}.stages .ln i.x{background:transparent}
+.dot{width:32px;height:32px;border-radius:999px;display:inline-flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;flex:none;border:2px solid #D5DBE3;color:#8A94A3;background:#fff}
+.dot.d{background:var(--g);border-color:var(--g);color:#fff}.dot.n{border-color:var(--o);color:var(--o)}.dot.r{background:var(--red);border-color:var(--red);color:#fff}
+.stages strong{font-size:14px;line-height:1.35}
+.act{border:2px solid var(--g);background:#FBFDFB}
+.facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px 24px;margin:0}
+.facts dt{color:var(--mut);font-size:13px}.facts dd{margin:0;font-weight:500}
+.log{list-style:none;margin:0;padding:0}
+.log li{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line2);font-size:14px}
+.log li:first-child{border-top:0}
+.log .lg{width:10px;height:10px;border-radius:99px;background:var(--g);margin-top:7px;flex:none}
+.log .lg.r{background:var(--red)}.log .lg.o{background:var(--o)}
+.svcs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.svc{display:flex;gap:12px;align-items:flex-start;text-align:start;background:#fff;border:1px solid var(--line);border-radius:10px;padding:16px;cursor:pointer}
+.svc:hover,.svc.on{border-color:var(--g);background:#FBFDFB}
+.svc .ic{width:40px;height:40px;border-radius:10px;background:var(--gl);color:var(--g);display:flex;align-items:center;justify-content:center;flex:none}
+.svc b{display:block;font-size:15px}
+.bar{height:10px;background:var(--line2);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:var(--g);border-radius:99px}
+.kan{display:grid;grid-template-columns:repeat(5,minmax(200px,1fr));gap:12px;overflow-x:auto;padding-bottom:6px}
+.kcol{background:#EDF1EF;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:8px;min-height:160px}
+.kcol h3{font-size:14px;display:flex;justify-content:space-between;padding:2px 4px}
+.kc{background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px;text-decoration:none;color:var(--ink);font-size:14px;display:flex;flex-direction:column;gap:4px}
+.kc:hover{border-color:var(--g)}
+.toast{position:fixed;inset-inline:0;bottom:20px;margin:auto;width:min(560px,calc(100% - 24px));background:#1F2933;color:#fff;border-radius:10px;padding:14px 16px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;box-shadow:0 8px 30px rgba(0,0,0,.25);z-index:9;font-size:15px}
+.toast .btn{min-height:36px;font-size:14px}
+.check{width:22px;height:22px;border-radius:6px;display:inline-flex;align-items:center;justify-content:center}
+.check.y{background:var(--gl);color:var(--g2)}.check.n{background:#F3F4F6;color:#B0B7C1}
+.sw{position:relative;width:44px;height:26px;border-radius:99px;background:#CBD2D9;border:0;cursor:pointer;flex:none}
+.sw::after{content:"";position:absolute;top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:99px;background:#fff;transition:inset-inline-start .15s}
+.sw.on{background:var(--g)}.sw.on::after{inset-inline-start:21px}
+.err{color:var(--red);font-size:14px}
+/* landing */
+.land{max-width:1120px;margin:0 auto;padding:clamp(24px,5vw,56px) max(4vw,16px) 56px;display:flex;flex-direction:column;gap:28px}
+.hero{display:flex;flex-wrap:wrap;gap:28px;align-items:center}
+.hero .tx{flex:1 1 420px;display:flex;flex-direction:column;gap:14px}
+.hero h1{font-size:clamp(30px,4.4vw,46px);line-height:1.15;text-wrap:balance}
+.hero p{margin:0;font-size:17px;color:var(--ink2);max-width:62ch}
+.note{background:var(--ol);color:#6E3510;border-radius:10px;padding:12px 16px;font-size:15px}
+.roles{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.role{display:flex;flex-direction:column;gap:8px;background:#fff;border:1px solid var(--line);border-radius:12px;padding:18px;text-align:start;cursor:pointer;text-decoration:none;color:var(--ink)}
+.role:hover{border-color:var(--g);box-shadow:0 2px 14px rgba(40,103,68,.12)}
+.role .ic{width:44px;height:44px;border-radius:12px;background:var(--gl);color:var(--g);display:flex;align-items:center;justify-content:center}
+.role b{font-size:18px}.role .go{color:var(--g);font-weight:600;font-size:14px;margin-top:auto}
+.mini{flex:1 1 360px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px}
+.mini .r{display:flex;align-items:center;gap:10px;font-size:14px;padding:8px 0;border-top:1px solid var(--line2)}
+.mini .r:first-of-type{border-top:0}
+.mini .r span:first-child{flex:1}
+footer{color:var(--mut);font-size:14px;text-align:center;padding:10px}
+@media(max-width:860px){
+ .shell{flex-direction:column}
+ aside{width:auto;flex-direction:row;flex-wrap:nowrap;overflow-x:auto;padding:8px 10px;gap:4px;border-inline-end:0;border-bottom:1px solid var(--line);position:sticky;top:0;z-index:5}
+ aside .brand,aside .me,aside .grow{display:none}
+ .nav{white-space:nowrap;flex:none}
+}
+@media(max-width:600px){
+ .stages{grid-template-columns:1fr!important}
+ .stages li{flex-direction:row;text-align:start}
+ .stages .ln{width:auto}.stages .ln i{display:none}
+ table{font-size:14px}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line2)}
+ .stack td{display:flow-root;border:0;padding:3px 14px;padding-inline-start:8.5em;text-align:start}
+ .stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-7.5em;color:var(--mut);font-size:13px}
+ .stack td:empty{display:none}
+}
+@media(prefers-reduced-motion:reduce){.sw::after{transition:none}}
+</style>
+</head>
+<body>
+<div id="app"><p style="padding:40px;text-align:center">جارٍ تحميل نموذج العرض…</p></div>
+<script>
+{
+/* ============ إعدادات العينة ============ */
+const OWNER = 'أحمد المطيري'; // اسم صاحب العمل الذي يظهر في شريط "عينة من أعمالي"
+const ORG = 'جهة تجريبية';
+const KEY = 'support-demo-v1';
+const DAY = 864e5;
+
+const BR = {hq:'الإدارة الرئيسية', n:'فرع الشمال', s:'فرع الجنوب', e:'فرع الشرق', w:'فرع الغرب'};
+const P = {
+ p1:{n:'نوف الحربي', t:'أخصائية برامج', b:'n'},
+ p2:{n:'خالد السبيعي', t:'مدير فرع الشمال', b:'n'},
+ p3:{n:'ماجد القحطاني', t:'رئيس الخدمات المساندة', b:'hq'},
+ p4:{n:'فهد الدوسري', t:'أخصائي خدمات مساندة', b:'hq'},
+ p5:{n:'ريم الشهري', t:'أخصائية مشتريات', b:'hq'},
+ p6:{n:'سامي العنزي', t:'فني صيانة', b:'hq'},
+ p7:{n:'هند الزهراني', t:'مسؤولة النظام', b:'hq'},
+ p8:{n:'عبدالله الغامدي', t:'منسق أنشطة', b:'n'},
+ p9:{n:'لمى العمري', t:'أخصائية اجتماعية', b:'n'},
+ p10:{n:'تركي المالكي', t:'مدير فرع الجنوب', b:'s'},
+ p11:{n:'سلطان الشمري', t:'محاسب', b:'hq'},
+ p12:{n:'أمل البقمي', t:'منسقة تواصل', b:'e'},
+ p13:{n:'ياسر الحارثي', t:'سائق', b:'w'},
+ p14:{n:'منيرة الدخيل', t:'مديرة فرع الشرق', b:'e'},
+ p15:{n:'بدر الرشيدي', t:'أخصائي موارد بشرية', b:'hq'},
+ p16:{n:'جواهر القرني', t:'أخصائية برامج', b:'w'}
+};
+const ROLES = {
+ employee:{l:'موظف', p:'p1', d:'يقدّم الطلبات ويتابع حالتها ويوقّع على استلام العهد ويؤكد إنجاز البلاغات.', ic:'user'},
+ manager:{l:'مدير مباشر', p:'p2', d:'يعتمد أو يرفض طلبات فريقه، ويرى ما ينتظره في صندوق واحد.', ic:'check'},
+ head:{l:'رئيس الخدمات المساندة', p:'p3', d:'يعتمد الطلبات الكبيرة، يفرز بلاغات الصيانة ويسندها، ويتابع لوحة المؤشرات.', ic:'chart'},
+ support:{l:'الخدمات المساندة', p:'p4', d:'ينفّذ الطلبات المعتمدة: شرائح، حجوزات، قاعات، شحنات، تفويض وعهد المركبات.', ic:'box'},
+ procurement:{l:'المشتريات', p:'p5', d:'يرفق عروض الأسعار ويعتمد مبالغ الشراء لطلبات الصيانة.', ic:'cart'},
+ tech:{l:'فني الصيانة', p:'p6', d:'يستلم بلاغات صيانة المباني المسندة إليه ويسجّل ما تم إنجازه.', ic:'tool'},
+ admin:{l:'مدير النظام', p:'p7', d:'يدير المستخدمين والصلاحيات وإعدادات سير العمل وسجل التدقيق.', ic:'gear'}
+};
+const ROLE_OF = {manager:'المدير المباشر', head:'رئيس الخدمات المساندة', support:'الخدمات المساندة', procurement:'المشتريات', tech:'فني الصيانة', requester:'مقدم الطلب', party:'المستلم'};
+
+const veh = ['أ ب ج 4127 · تويوتا هايس','ر س ك 2280 · هيونداي H1','د ه و 7731 · تويوتا كامري','ح ط ي 5519 · نيسان باترول','ك ل م 3064 · ميتسوبيشي اكسباندر','ن ص ع 9902 · تويوتا لاندكروزر'];
+const S = {
+ telecom:{n:'شرائح الاتصال والأجهزة', ic:'phone', d:'إصدار شريحة أو استبدالها أو إيقافها',
+  f:[{k:'kind',l:'نوع الطلب',t:'select',o:['إصدار شريحة جديدة','استبدال شريحة','إيقاف شريحة'],v:'إصدار شريحة جديدة'},{k:'for',l:'الموظف المستفيد',v:'موظف جديد في الفرع'},{k:'pkg',l:'الباقة',t:'select',o:['صوت وبيانات','بيانات فقط'],v:'صوت وبيانات'},{k:'why',l:'المبرر',t:'area',v:'متطلب للتواصل مع المستفيدين أثناء الزيارات الميدانية'}],
+  flow:[{l:'اعتماد المدير المباشر',r:'manager',k:'approve'},{l:'تنفيذ الطلب',r:'support',k:'do',btn:'تم التنفيذ',in:[{k:'num',l:'رقم الشريحة',v:'0500 000 418'},{k:'prov',l:'المزود',t:'select',o:['STC','موبايلي','زين'],v:'STC'}]}]},
+ halls:{n:'حجز القاعات والتجهيزات', ic:'hall', d:'حجز قاعة مع تجهيزات العرض والضيافة',
+  f:[{k:'hall',l:'القاعة',t:'select',o:['قاعة الاجتماعات الكبرى','قاعة التدريب','قاعة فرع الشمال'],v:'قاعة التدريب'},{k:'date',l:'التاريخ',t:'date',v:'+3'},{k:'time',l:'الوقت',v:'10:00 – 12:00'},{k:'att',l:'عدد الحضور',t:'number',v:'25'},{k:'eq',l:'التجهيزات',v:'شاشة عرض، ضيافة'}],
+  flow:[{l:'اعتماد المدير المباشر',r:'manager',k:'approve'},{l:'تأكيد الحجز والتجهيز',r:'support',k:'do',btn:'تأكيد الحجز',in:[{k:'conf',l:'رقم التأكيد',v:'HB-3381'}]}]},
+ care:{n:'صيانة المركبات والتأمين', ic:'car', d:'صيانة دورية أو إصلاح أو تجديد تأمين مركبة',
+  f:[{k:'veh',l:'المركبة',t:'select',o:veh,v:veh[1]},{k:'type',l:'نوع الصيانة',t:'select',o:['صيانة دورية','إصلاح عطل','تجديد تأمين'],v:'إصلاح عطل'},{k:'odo',l:'قراءة العداد',t:'number',v:'84210'},{k:'desc',l:'وصف المشكلة',t:'area',v:'صوت في المكابح الأمامية عند التوقف'}],
+  flow:[{l:'اعتماد المدير المباشر',r:'manager',k:'approve'},{l:'اعتماد رئيس الخدمات المساندة',r:'head',k:'approve'},{l:'عرض السعر والشراء',r:'procurement',k:'do',btn:'اعتماد العرض',in:[{k:'amount',l:'المبلغ (ريال)',t:'number',v:'1850'},{k:'vendor',l:'المورد',v:'مركز الخليج للصيانة'}]},{l:'تنفيذ الصيانة',r:'support',k:'do',btn:'تم الإنجاز',in:[{k:'inv',l:'رقم الفاتورة',v:'INV-77120'},{k:'done',l:'تاريخ الإنجاز',t:'date',v:'0'}]}]},
+ custody:{n:'تسليم واستلام المركبات', ic:'key', d:'محضر تسليم عهدة مركبة بين طرفين',
+  f:[{k:'veh',l:'المركبة',t:'select',o:veh,v:veh[2]},{k:'op',l:'العملية',t:'select',o:['تسليم','استلام'],v:'تسليم'},{k:'to',l:'المستلم',v:'نوف الحربي'},{k:'odo',l:'قراءة العداد',t:'number',v:'40112'},{k:'fuel',l:'مستوى الوقود',t:'select',o:['ممتلئ','ثلاثة أرباع','نصف','ربع'],v:'ثلاثة أرباع'}],
+  flow:[{l:'توقيع المسلِّم',r:'support',k:'sign',btn:'توقيع'},{l:'توقيع المستلم',r:'party',k:'sign',btn:'توقيع واستلام'},{l:'اعتماد رئيس الخدمات المساندة',r:'head',k:'approve'}]},
+ authority:{n:'تفويض ونقل المركبات', ic:'doc', d:'تفويض سائق أو نقل مركبة بين الفروع',
+  f:[{k:'veh',l:'المركبة',t:'select',o:veh,v:veh[0]},{k:'op',l:'العملية',t:'select',o:['تفويض جديد','نقل فرع'],v:'تفويض جديد'},{k:'driver',l:'السائق',v:'ياسر الحارثي'},{k:'dur',l:'المدة',t:'select',o:['3 أشهر','6 أشهر','سنة'],v:'سنة'}],
+  flow:[{l:'اعتماد رئيس الخدمات المساندة',r:'head',k:'approve'},{l:'إصدار التفويض',r:'support',k:'do',btn:'تم الإصدار',in:[{k:'ref',l:'رقم التفويض',v:'AUTH-5521'},{k:'until',l:'ينتهي في',t:'date',v:'365'}]}]},
+ travel:{n:'حجوزات السفر', ic:'plane', d:'تذاكر طيران وسكن لمهمة عمل',
+  f:[{k:'who',l:'المسافر',v:'لمى العمري'},{k:'route',l:'من / إلى',v:'الرياض ← جدة'},{k:'go',l:'تاريخ الذهاب',t:'date',v:'+10'},{k:'back',l:'تاريخ العودة',t:'date',v:'+12'},{k:'why',l:'الغرض',t:'area',v:'حضور ورشة عمل عن إدارة البرامج'}],
+  flow:[{l:'اعتماد المدير المباشر',r:'manager',k:'approve'},{l:'إصدار الحجز',r:'support',k:'do',btn:'تم الحجز',in:[{k:'pnr',l:'رقم الحجز',v:'PNR 7QX2LM'},{k:'cost',l:'التكلفة (ريال)',t:'number',v:'1240'}]}]},
+ ship:{n:'الشحنات الصادرة', ic:'truck', d:'إرسال مستندات أو طرود إلى جهة خارجية',
+  f:[{k:'to',l:'الجهة المستلمة',v:'مكتب الشريك في الدمام'},{k:'pcs',l:'عدد القطع',t:'number',v:'2'},{k:'what',l:'المحتوى',v:'مستندات أصلية'}],
+  flow:[{l:'اعتماد المدير المباشر',r:'manager',k:'approve'},{l:'إرسال الشحنة',r:'support',k:'do',btn:'تم الإرسال',in:[{k:'wb',l:'رقم البوليصة',v:'SMSA 29018834'}]},{l:'تأكيد التسليم',r:'support',k:'do',btn:'تم التسليم',in:[{k:'dl',l:'تاريخ التسليم',t:'date',v:'0'}]}]},
+ maint:{n:'صيانة المباني', ic:'tool', d:'بلاغ عطل في مبنى: كهرباء، سباكة، تكييف…',
+  f:[{k:'bld',l:'المبنى',t:'select',o:['مبنى الإدارة الرئيسية','مقر فرع الشمال','مقر فرع الجنوب','مقر فرع الشرق'],v:'مقر فرع الشمال'},{k:'cat',l:'التصنيف',t:'select',o:['تكييف','كهرباء','سباكة','نجارة','أخرى'],v:'تكييف'},{k:'loc',l:'الموقع داخل المبنى',v:'مكتب 12 · الدور الأول'},{k:'desc',l:'وصف العطل',t:'area',v:'المكيف لا يبرّد ويصدر صوتًا عاليًا'}],
+  flow:[{l:'فرز وإسناد',r:'head',k:'do',btn:'إسناد للفني',in:[{k:'pri',l:'الأولوية',t:'select',o:['عادية','عاجلة','حرجة'],v:'عاجلة'},{k:'tech',l:'الفني',t:'select',o:['سامي العنزي'],v:'سامي العنزي'}]},{l:'عرض السعر والشراء',r:'procurement',k:'do',btn:'اعتماد الشراء',in:[{k:'amount',l:'المبلغ (ريال)',t:'number',v:'640'},{k:'vendor',l:'المورد',v:'مؤسسة التبريد الحديث'}]},{l:'تنفيذ الفني',r:'tech',k:'do',btn:'تم الإصلاح',in:[{k:'work',l:'ما تم إنجازه',t:'area',v:'تنظيف الوحدة واستبدال المكثف وإعادة تعبئة الغاز'}]},{l:'تأكيد مقدم البلاغ',r:'requester',k:'do',btn:'تأكيد الإنجاز'}]}
+};
+
+/* ============ الأصول (وهمية) ============ */
+const ASSETS = {
+ vehicles:{l:'المركبات', cols:['اللوحة','النوع','الفرع','السائق المفوض','الحالة','انتهاء التأمين','انتهاء الفحص'], rows:[
+  ['أ ب ج 4127','تويوتا هايس 2022','n','ياسر الحارثي','في العهدة',35,120],['ر س ك 2280','هيونداي H1 2021','hq','—','في الصيانة',210,-6],['د ه و 7731','تويوتا كامري 2023','hq','نوف الحربي','في العهدة',300,240],['ح ط ي 5519','نيسان باترول 2020','s','—','متاحة',18,64],['ك ل م 3064','ميتسوبيشي اكسباندر 2024','e','أمل البقمي','في العهدة',150,-12],['ن ص ع 9902','تويوتا لاندكروزر 2019','w','ياسر الحارثي','في العهدة',-3,200],['ف ق ر 1188','هيونداي أكسنت 2022','n','—','متاحة',95,25],['ب ت ث 6620','كيا كرنفال 2023','hq','بدر الرشيدي','في العهدة',260,330]]},
+ sims:{l:'شرائح الاتصال', cols:['الرقم','المستفيد','الفرع','الباقة','المزود','الحالة'], rows:[
+  ['0500 000 101','نوف الحربي','n','صوت وبيانات','STC','فعالة'],['0500 000 102','خالد السبيعي','n','صوت وبيانات','STC','فعالة'],['0500 000 115','فهد الدوسري','hq','صوت وبيانات','موبايلي','فعالة'],['0500 000 127','جهاز الاستقبال','hq','بيانات فقط','زين','فعالة'],['0500 000 133','تركي المالكي','s','صوت وبيانات','STC','فعالة'],['0500 000 140','—','e','بيانات فقط','زين','موقوفة']]},
+ halls:{l:'القاعات', cols:['القاعة','الفرع','السعة','النوع','الحجز القادم'], rows:[
+  ['قاعة الاجتماعات الكبرى','hq',40,'داخلية','بعد يومين · 10:00'],['قاعة التدريب','hq',30,'داخلية','بعد 3 أيام · 10:00'],['قاعة فرع الشمال','n',20,'داخلية','لا يوجد'],['ساحة الفعاليات','s',150,'خارجية','بعد 12 يومًا']]},
+ buildings:{l:'المباني والعقود', cols:['المبنى','الفرع','الاستخدام','المؤجر','انتهاء العقد','الدفعة القادمة'], rows:[
+  ['مبنى الإدارة الرئيسية','hq','مقر إداري','شركة عقارية (أ)','12/2028','45,000 ريال'],['مقر فرع الشمال','n','مقر إداري','مالك فرد','03/2027','18,000 ريال'],['مقر فرع الجنوب','s','مقر إداري','شركة عقارية (ب)','09/2027','20,500 ريال'],['مقر فرع الشرق','e','مكتب تعريفي','مالك فرد','01/2027','9,000 ريال'],['مستودع الغرب','w','مستودع','شركة عقارية (ج)','06/2029','12,000 ريال']]}
+};
+
+/* ============ الطلبات الوهمية: كل طلب متوقف عند مرحلة ============ */
+// [خدمة، مقدم الطلب، المرحلة الحالية (index؛ = طول المسار يعني مغلق)، منذ كم يوم، حالة خاصة، تعديل بيانات]
+const SEED = [
+ ['telecom','p8',0,0.2],
+ ['telecom','p1',1,1.5],
+ ['telecom','p9',2,9],
+ ['telecom','p12',0,4,'rej',{},'manager','لا يوجد احتياج حاليًا، تُستخدم شريحة القسم'],
+ ['halls','p9',0,0.3,null,{hall:'قاعة الاجتماعات الكبرى'}],
+ ['halls','p1',1,2,null,{att:'18'}],
+ ['halls','p16',2,14],
+ ['care','p8',0,0.8],
+ ['care','p10',1,2.5,null,{veh:veh[3],type:'صيانة دورية',desc:'صيانة 90 ألف كم'}],
+ ['care','p2',2,4,null,{veh:veh[1]}],
+ ['care','p12',3,6,null,{veh:veh[4],type:'تجديد تأمين',desc:'التأمين ينتهي خلال أسبوعين'}],
+ ['care','p13',4,20,null,{veh:veh[5]}],
+ ['custody','p4',1,0.6],
+ ['custody','p4',2,1.2,null,{veh:veh[0],to:'ياسر الحارثي'}],
+ ['authority','p13',0,1],
+ ['authority','p14',1,3,null,{op:'نقل فرع',veh:veh[3]}],
+ ['travel','p9',0,0.5],
+ ['travel','p1',1,2,null,{who:'نوف الحربي',route:'الرياض ← أبها'}],
+ ['travel','p15',2,16,null,{who:'بدر الرشيدي'}],
+ ['ship','p11',2,3],
+ ['ship','p12',3,11],
+ ['maint','p1',0,0.1,null,{cat:'كهرباء',desc:'انقطاع الإنارة في الممر الرئيسي',loc:'الممر · الدور الأرضي'}],
+ ['maint','p10',1,1.5,null,{bld:'مقر فرع الجنوب',cat:'سباكة',desc:'تسرب مياه تحت مغسلة دورة المياه',loc:'دورة مياه الموظفين'}],
+ ['maint','p14',2,2.5,null,{bld:'مقر فرع الشرق'}],
+ ['maint','p1',3,5,null,{cat:'نجارة',desc:'باب غرفة الاجتماعات لا يُغلق',loc:'غرفة الاجتماعات'}],
+ ['maint','p16',2,1,null,{bld:'مبنى الإدارة الرئيسية',cat:'تكييف',desc:'تسرب ماء من وحدة التكييف',loc:'قاعة التدريب'}],
+ ['maint','p9',4,12,null,{cat:'كهرباء',desc:'مقبس كهرباء محترق',loc:'مكتب 4'}]
+];
+
+/* ============ أدوات ============ */
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const bd = v => /^[0-9][0-9 ]+[0-9]$/.test(String(v)) ? `<bdi dir="ltr">${esc(v)}</bdi>` : esc(v);
+const pad = n => String(n).padStart(2,'0');
+const fd = ts => {const d=new Date(ts);return pad(d.getDate())+'/'+pad(d.getMonth()+1)+'/'+d.getFullYear();};
+const ago = ts => {const m=Math.round((Date.now()-ts)/6e4); if(m<60) return m<2?'الآن':'منذ '+m+' دقيقة'; const h=Math.round(m/60); if(h<24) return h<=1?'منذ ساعة':'منذ '+h+' ساعات'; const d=Math.round(h/24); return d===1?'أمس':d===2?'منذ يومين':d<=10?'منذ '+d+' أيام':'منذ '+d+' يومًا';};
+const dateVal = v => {if(/^[+]?\d+$/.test(String(v))){return fd(Date.now()+Number(v)*DAY);} return v;};
+const nowLabel = d => new Intl.DateTimeFormat('ar-SA-u-ca-gregory-nu-latn',{weekday:'long',day:'numeric',month:'long',year:'numeric'}).format(d);
+const sample = f => f.t==='date'?dateVal(f.v):f.v;
+
+const I = {
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>', plus:'<path d="M12 5v14M5 12h14"/>', list:'<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>', grid:'<rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 10v10"/>', bell:'<path d="M6 8a6 6 0 1 1 12 0c0 7 3 8 3 8H3s3-1 3-8M10 20a2 2 0 0 0 4 0"/>', tool:'<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>', gear:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/>', cart:'<circle cx="9" cy="20" r="1.5"/><circle cx="18" cy="20" r="1.5"/><path d="M2 3h3l2.4 12h11.2L21 7H6.2"/>', user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>', check:'<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>', chart:'<path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/>', box:'<path d="M21 8l-9-5-9 5v8l9 5 9-5zM3 8l9 5 9-5M12 13v8"/>', phone:'<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M11 18h2"/>', hall:'<path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/>', car:'<path d="M5 16h14M3 16v-4l2-5h14l2 5v4zM6.5 19.5a1.5 1.5 0 1 0 0-.01M17.5 19.5a1.5 1.5 0 1 0 0-.01"/>', key:'<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>', doc:'<path d="M14 3H6a1 1 0 0 0-1 1v16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1V8zM14 3v5h5M9 13h6M9 17h6"/>', plane:'<path d="M2 16l20-8-6 13-4-5-5 3 1-6z"/>', truck:'<path d="M1 6h13v10H1zM14 10h4l3 3v3h-7M5.5 19a1.5 1.5 0 1 0 0-.01M17.5 19a1.5 1.5 0 1 0 0-.01"/>', bag:'<path d="M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2"/>', reset:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8M3 3v5h5"/>'
+};
+const ico = (k,s=18) => `<svg width="${s}" height="${s}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[k]||''}</svg>`;
+const LOGO = `<svg width="42" height="42" viewBox="0 0 42 42" aria-hidden="true"><rect width="42" height="42" rx="10" fill="#286744"/><path d="M12 28V14h8a7 7 0 0 1 0 14z" fill="none" stroke="#fff" stroke-width="3"/><circle cx="30" cy="14" r="3.5" fill="#F5A25D"/></svg>`;
+
+/* ============ الحالة ============ */
+let st, ui = {role:null, view:'home', id:null, tab:'all', svc:'', br:'', q:'', asset:'vehicles', newSvc:null, adm:'users', toast:null, errs:{}};
+
+function build(){
+ const reqs = []; let n = 1100; const now = Date.now();
+ SEED.forEach(([svc,by,stage,days,flag,over,rejRole,rejWhy]) => {
+  const s = S[svc]; const data = {}; s.f.forEach(f => data[f.k] = sample(f)); Object.assign(data, over||{});
+  if(svc==='custody') data.to = data.to || 'نوف الحربي';
+  const created = now - days*DAY; const r = {id:++n, svc, by, br:P[by].b, created, stage, status:'open', data, log:[]};
+  r.log.push({at:created, who:by, txt:'قدّم الطلب', c:'g'});
+  const steps = flag==='rej' ? 0 : stage;
+  for(let i=0;i<steps;i++){
+   const fl = s.flow[i]; const at = created + (i+1)*(days*DAY)/(stage+1.4);
+   (fl.in||[]).forEach(f => r.data[f.k] = sample(f));
+   r.log.push({at, who:actorFor(r,fl.r), txt:doneText(fl), c:'g'});
+  }
+  if(stage>=s.flow.length){r.status='closed'; r.closed = r.log[r.log.length-1].at;}
+  if(flag==='rej'){r.status='rejected'; r.log.push({at:created+days*DAY*0.5, who:actorFor(r,rejRole), txt:'رفض الطلب: '+rejWhy, c:'r'});}
+  reqs.push(r);
+ });
+ return {reqs, next:n+1, cfg:Object.fromEntries(Object.keys(S).map(k=>[k,{sla:k==='maint'?48:k==='care'?72:24, opt:k==='halls'||k==='telecom'}]))};
+}
+function actorFor(r, role){ if(role==='requester') return r.by; if(role==='party') return (Object.entries(P).find(([k,v])=>v.n===r.data.to)||['p1'])[0]; return ROLES[role]?.p || 'p7'; }
+function doneText(fl){ return fl.k==='approve' ? 'اعتمد: '+fl.l : fl.k==='sign' ? 'وقّع: '+fl.l : 'أنجز: '+fl.l; }
+function load(){ try{ const x = JSON.parse(localStorage.getItem(KEY)); if(x && x.reqs) return x; }catch(e){} return build(); }
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify(st)); }catch(e){} }
+st = load();
+
+const flowOf = r => S[r.svc].flow;
+const cur = r => r.status==='open' ? flowOf(r)[r.stage] : null;
+const me = () => ROLES[ui.role].p;
+function canAct(r, role){ const c = cur(r); if(!c) return false; if(c.r==='requester') return ROLES[role].p===r.by; if(c.r==='party') return role==='employee'; return c.r===role; }
+function whoNext(r){ const c = cur(r); if(!c) return ''; if(c.r==='requester') return P[r.by].n; if(c.r==='party') return esc(r.data.to); return ROLE_OF[c.r]; }
+function scope(role){ const all = st.reqs; if(role==='employee') return all.filter(r=>r.by===ROLES.employee.p || canAct(r,'employee')); if(role==='manager') return all.filter(r=>r.br==='n' || canAct(r,'manager') || r.by===ROLES.manager.p); if(role==='tech') return all.filter(r=>r.svc==='maint'); if(role==='procurement') return all.filter(r=>flowOf(r).some(f=>f.r==='procurement')); return all; }
+const tasks = role => st.reqs.filter(r=>canAct(r,role)).sort((a,b)=>a.created-b.created);
+const title = r => r.svc==='maint' ? 'بلاغ '+(r.data.cat||'صيانة')+' · '+(r.data.bld||'') : r.svc==='telecom' ? r.data.kind : r.svc==='halls' ? 'حجز '+r.data.hall : r.svc==='care' ? r.data.type+' · '+String(r.data.veh).split(' · ')[0] : r.svc==='custody' ? r.data.op+' مركبة '+String(r.data.veh).split(' · ')[0] : r.svc==='authority' ? r.data.op+' · '+String(r.data.veh).split(' · ')[0] : r.svc==='travel' ? 'سفر '+r.data.route : 'شحنة إلى '+r.data.to;
+function statusChip(r){ if(r.status==='closed') return '<span class="chip c-done">مكتمل</span>'; if(r.status==='rejected') return '<span class="chip c-rej">مرفوض</span>'; const c = cur(r); const w = c.k==='approve'?'بانتظار ':c.k==='sign'?'بانتظار ':'بانتظار '; return `<span class="chip c-open">${w}${esc(c.l)}</span>`; }
+
+/* ============ التوجيه (hash) ============ */
+function go(h){ if(location.hash==='#'+h) route(); else location.hash = h; }
+function route(){
+ const h = location.hash.slice(1); const m = h.match(/^([a-z]+)-([a-z]+)(?:-(\d+))?$/);
+ if(m && ROLES[m[1]]){ ui.role=m[1]; ui.view=m[2]; ui.id=m[3]?Number(m[3]):null; if(ui.view==='new' && !m[3]) ui.newSvc = ui.newSvc; }
+ else { ui.role=null; }
+ render(); window.scrollTo(0,0);
+}
+
+/* ============ الواجهة ============ */
+function banner(){
+ const opts = Object.entries(ROLES).map(([k,v])=>`<option value="${k}" ${k===ui.role?'selected':''}>${v.l}</option>`).join('');
+ return `<div class="demo" role="note"><span><b>نموذج عرض</b> · عينة من أعمال ${esc(OWNER)} · كل الأسماء والأرقام والبيانات وهمية ولا يوجد خادم حقيقي</span><span class="sp"></span>
+ ${ui.role?`<label style="display:flex;gap:6px;align-items:center">الدور: <select id="roleSel" aria-label="تبديل الدور">${opts}</select></label><button type="button" data-go="">تغيير الدور</button>`:''}
+ <button type="button" id="resetBtn" title="إرجاع الطلبات إلى حالتها الأولى">${ico('reset',14)} إعادة البيانات</button></div>`;
+}
+function navFor(role){
+ const t = tasks(role).length; const items = [['home','الرئيسية','home',t]];
+ if(role!=='admin' && role!=='tech' && role!=='procurement') items.push(['new','طلب جديد','plus']);
+ items.push(['requests', role==='employee'?'طلباتي':'كل الطلبات','list']);
+ if(['head','tech','procurement','admin','support'].includes(role)) items.push(['maint','صيانة المباني','tool']);
+ if(role==='procurement') items.push(['purchases','المشتريات','cart']);
+ if(['head','support','admin','procurement'].includes(role)) items.push(['assets','الأصول والبيانات','grid']);
+ items.push(['notifs','الإشعارات','bell']);
+ if(role==='admin') items.push(['admin','لوحة التحكم','gear']);
+ return items;
+}
+function shell(inner){
+ const r = ui.role, p = P[me()];
+ const nav = navFor(r).map(([v,l,ic,b])=>`<a class="nav ${ui.view===v||(v==='requests'&&ui.view==='req')?'on':''}" href="#${r}-${v}">${ico(ic)}${l}${b?`<span class="badge">${b}</span>`:''}</a>`).join('');
+ return `${banner()}<div class="shell"><aside aria-label="القائمة الرئيسية"><div class="brand">${LOGO}<div><strong>منصة إدارة</strong><span>الخدمات المساندة</span></div></div>${nav}<div class="grow" style="flex:1"></div>
+ <div class="me"><b>${esc(p.n)}</b><span class="muted">${esc(ROLES[r].l)} · ${esc(BR[p.b])}</span><br><a href="#">تبديل الدور</a></div></aside><main id="main">${inner}</main></div>${toastHtml()}`;
+}
+function toastHtml(){ const t = ui.toast; if(!t) return ''; return `<div class="toast" role="status"><span style="flex:1">${t.msg}</span>${t.role?`<button type="button" class="btn sm pri" data-go="${t.role}-req-${t.id}">تابِع بدور ${esc(ROLES[t.role].l)}</button>`:''}<button type="button" class="btn sm" id="tClose">إغلاق</button></div>`; }
+
+function landing(){
+ const cards = Object.entries(ROLES).map(([k,v])=>{const n=tasks(k).length; return `<a class="role" href="#${k}-home"><span class="ic">${ico(v.ic,22)}</span><b>${v.l}</b><span class="muted">${esc(P[v.p].n)} · ${esc(P[v.p].t)}</span><span style="font-size:15px;color:var(--ink2)">${v.d}</span><span class="go">${n?`ينتظره ${n} ${n>2&&n<11?'طلبات':'طلب'} · `:''}ادخل بهذا الدور ←</span></a>`;}).join('');
+ const ex = st.reqs.filter(r=>r.svc==='telecom').map(r=>`<div class="r"><span>${esc(title(r))} · ${esc(P[r.by].n)}</span>${statusChip(r)}</div>`).join('');
+ return `${banner()}<div class="land">
+ <div class="hero"><div class="tx"><div style="display:flex;align-items:center;gap:12px">${LOGO}<strong style="font-size:18px">منصة إدارة الخدمات المساندة</strong></div>
+ <h1>كل طلب يعرف أين وقف، ومن ينتظر إجراءه</h1>
+ <p>نموذج عرض لنظام يدير طلبات الخدمات المساندة في ${ORG} متعددة الفروع: شرائح الاتصال، حجز القاعات، السفر، الشحنات، عهد المركبات وصيانتها، وبلاغات صيانة المباني، مع مسار اعتماد لكل خدمة.</p>
+ <div class="note"><b>عينة من أعمالي.</b> الواجهة تعمل بالكامل داخل المتصفح، والبيانات كلها وهمية. اختر دورًا للدخول، اعتمد أو نفّذ طلبًا، ثم بدّل الدور لترى الطلب ينتقل للمرحلة التالية.</div></div>
+ <div class="mini" aria-label="مثال على حركة الطلبات"><strong>مثال: طلبات الشرائح الآن</strong>${ex}<span class="muted">كل خدمة فيها طلبات متوقفة عند مراحل مختلفة.</span></div></div>
+ <h2 style="font-size:22px">ادخل كـ</h2><div class="roles">${cards}</div>
+ <footer>تصميم وتطوير: ${esc(OWNER)} · واجهة عربية RTL · HTML وCSS وJavaScript بدون خادم</footer></div>`;
+}
+
+function reqRow(r, role, withBtn){
+ const c = cur(r);
+ return `<a class="row" href="#${role}-req-${r.id}"><span style="width:36px;height:36px;border-radius:10px;background:var(--gl);color:var(--g);display:flex;align-items:center;justify-content:center;flex:none">${ico(S[r.svc].ic)}</span><span class="t"><strong>${esc(title(r))}</strong><span class="muted">#${r.id} · ${esc(P[r.by].n)} · ${esc(BR[r.br])} · ${ago(r.created)}</span></span>${statusChip(r)}${withBtn&&c?`<span class="btn sm pri" aria-hidden="true">${c.k==='approve'?'مراجعة':c.k==='sign'?'توقيع':'تنفيذ'}</span>`:''}</a>`;
+}
+
+function home(){
+ const role = ui.role, p = P[me()], T = tasks(role), sc = scope(role);
+ const open = sc.filter(r=>r.status==='open'), closed = sc.filter(r=>r.status==='closed');
+ const late = open.filter(r=>(Date.now()-r.created)/36e5 > st.cfg[r.svc].sla);
+ const k = [
+  [`#${role}-home`, 'ينتظر إجراءك', T.length, 'var(--g)', T.length?'أقدمها '+ago(T[0]?.created):'لا شيء الآن'],
+  [`#${role}-requests`, role==='employee'?'طلباتي المفتوحة':'طلبات مفتوحة', open.length, 'var(--ink)', 'في نطاقك'],
+  [`#${role}-requests`, 'متأخرة عن المدة المحددة', late.length, late.length?'var(--red)':'var(--ink)', 'حسب إعدادات كل خدمة'],
+  [`#${role}-requests`, 'مكتملة', closed.length, 'var(--ink)', 'آخر 30 يومًا']
+ ].map(([h,l,v,c,s])=>`<a class="kpi" href="${h}"><span class="muted">${l}</span><strong style="color:${c}">${v}</strong><span class="muted">${s}</span></a>`).join('');
+ const inbox = T.length ? T.map(r=>reqRow(r,role,true)).join('') : `<div class="empty">لا توجد طلبات بانتظارك. ${role==='employee'?`<a href="#employee-new">قدّم طلبًا جديدًا</a>`:'جرّب دورًا آخر من الشريط العلوي.'}</div>`;
+ let side;
+ if(role==='head'||role==='admin'){
+  const counts = Object.keys(S).map(k=>[S[k].n, st.reqs.filter(r=>r.svc===k&&r.status==='open').length]); const mx = Math.max(...counts.map(c=>c[1]),1);
+  side = `<section class="card c2"><div class="hd"><h2>الطلبات المفتوحة حسب الخدمة</h2></div><div style="padding:0 18px 18px;display:flex;flex-direction:column;gap:10px">${counts.map(([l,v])=>`<div><div style="display:flex;justify-content:space-between;font-size:14px"><span>${l}</span><b>${v}</b></div><div class="bar"><i style="width:${v/mx*100}%"></i></div></div>`).join('')}</div></section>`;
+ } else if(role==='support'||role==='procurement'){
+  side = `<section class="card c2"><div class="hd"><h2>تنبيهات الأصول</h2><a href="#${role}-assets" style="font-size:14px">كل الأصول</a></div>${assetAlerts().map(a=>`<div class="row"><span class="chip ${a.c}">${a.k}</span><span class="t"><strong>${esc(a.s)}</strong><span class="muted">${esc(a.d)}</span></span></div>`).join('')}</section>`;
+ } else {
+  const mine = st.reqs.filter(r=>r.by===me()).sort((a,b)=>b.created-a.created).slice(0,5);
+  side = `<section class="card c2"><div class="hd"><h2>${role==='employee'?'آخر طلباتي':'نشاط فريقك'}</h2><a href="#${role}-requests" style="font-size:14px">عرض الكل</a></div>${(role==='employee'?mine:sc.filter(r=>r.by!==me()).sort((a,b)=>lastAt(b)-lastAt(a)).slice(0,5)).map(r=>`<a class="row" href="#${role}-req-${r.id}"><span class="t"><strong>${esc(title(r))}</strong><span class="muted">${esc(r.log[r.log.length-1].txt)} · ${ago(lastAt(r))}</span></span>${statusChip(r)}</a>`).join('')||'<div class="empty">لا يوجد</div>'}</section>`;
+ }
+ const h = new Date().getHours();
+ return `<div class="top"><div><h1>${h<12?'صباح الخير':'مساء الخير'}، ${esc(p.n.split(' ')[0])}</h1><span class="muted">${nowLabel(new Date())} · ${esc(ROLES[role].l)} · ${esc(BR[p.b])}</span></div>${role!=='admin'&&role!=='tech'&&role!=='procurement'?`<a class="btn pri" href="#${role}-new">${ico('plus')} طلب جديد</a>`:''}</div>
+ <div class="kpis">${k}</div>
+ <div class="cols"><section class="card c3" id="tasks"><div class="hd"><h2>ينتظر إجراءك</h2><span class="chip c-info">${T.length} ${T.length>2&&T.length<11?'طلبات':'طلب'}</span></div>${inbox}</section>${side}</div>`;
+}
+const lastAt = r => r.log[r.log.length-1].at;
+function assetAlerts(){
+ const out = [];
+ ASSETS.vehicles.rows.forEach(v=>{ if(v[5]<45) out.push({k:v[5]<0?'تأمين منتهٍ':'تأمين قريب',c:v[5]<0?'c-rej':'c-open',s:v[0]+' · '+v[1],d:BR[v[2]]+' · '+(v[5]<0?'انتهى ':'ينتهي ')+fd(Date.now()+v[5]*DAY)}); if(v[6]<30) out.push({k:v[6]<0?'فحص منتهٍ':'فحص قريب',c:v[6]<0?'c-rej':'c-open',s:v[0]+' · '+v[1],d:BR[v[2]]+' · '+(v[6]<0?'انتهى ':'ينتهي ')+fd(Date.now()+v[6]*DAY)}); });
+ return out.sort((a,b)=>a.c===b.c?0:a.c==='c-rej'?-1:1);
+}
+
+function requests(){
+ const role = ui.role; let L = scope(role).slice().sort((a,b)=>b.created-a.created);
+ const tabs = [['all','الكل'],['open','مفتوحة'],['closed','مكتملة'],['rejected','مرفوضة']];
+ const cnt = s => s==='all'?L.length:L.filter(r=>r.status===s).length;
+ if(ui.tab!=='all') L = L.filter(r=>r.status===ui.tab);
+ if(ui.svc) L = L.filter(r=>r.svc===ui.svc);
+ if(ui.br) L = L.filter(r=>r.br===ui.br);
+ if(ui.q){ const q = ui.q.trim(); L = L.filter(r=>(String(r.id)+title(r)+P[r.by].n).includes(q)); }
+ const rows = L.map(r=>`<tr class="click" data-go="${role}-req-${r.id}"><td><a href="#${role}-req-${r.id}">#${r.id}</a></td><td>${esc(title(r))}</td><td>${esc(S[r.svc].n)}</td><td>${esc(P[r.by].n)}</td><td>${esc(BR[r.br])}</td><td style="white-space:nowrap">${fd(r.created)}</td><td>${statusChip(r)}</td><td>${r.status==='open'?esc(whoNext(r)):'—'}</td></tr>`).join('');
+ return `<div class="top"><div><h1>${role==='employee'?'طلباتي':'كل الطلبات'}</h1><span class="muted">${role==='manager'?'طلبات فرعك وفريقك':role==='employee'?'كل ما قدّمته أو ينتظر توقيعك':'جميع الفروع'}</span></div></div>
+ <section class="card"><div class="filters"><div class="tabs" role="tablist">${tabs.map(([k,l])=>`<button type="button" role="tab" aria-selected="${ui.tab===k}" class="tab ${ui.tab===k?'on':''}" data-tab="${k}">${l} (${cnt(k)})</button>`).join('')}</div><span style="flex:1"></span>
+ <select class="inp" style="width:auto" id="fSvc" aria-label="الخدمة"><option value="">كل الخدمات</option>${Object.entries(S).map(([k,v])=>`<option value="${k}" ${ui.svc===k?'selected':''}>${v.n}</option>`).join('')}</select>
+ <select class="inp" style="width:auto" id="fBr" aria-label="الفرع"><option value="">كل الفروع</option>${Object.entries(BR).map(([k,v])=>`<option value="${k}" ${ui.br===k?'selected':''}>${v}</option>`).join('')}</select>
+ <input class="inp search" id="fQ" type="search" placeholder="رقم الطلب أو اسم الموظف" aria-label="بحث" value="${esc(ui.q)}"></div>
+ <div class="scroll"><table class="stack"><thead><tr><th>الرقم</th><th>الطلب</th><th>الخدمة</th><th>مقدم الطلب</th><th>الفرع</th><th>التاريخ</th><th>الحالة</th><th>عند</th></tr></thead><tbody>${rows||`<tr><td colspan="8" class="empty">لا توجد طلبات بهذه التصفية</td></tr>`}</tbody></table></div></section>`;
+}
+
+function stageBar(r){
+ const fl = flowOf(r), all = [{l:'قُدّم الطلب'}, ...fl, {l:r.status==='rejected'?'مرفوض':'مكتمل'}], last = all.length-1;
+ const state = i => { if(r.status==='closed') return 'd'; if(r.status==='rejected'){ const x=r.stage+1; return i<x?'d':(i===x||i===last)?'r':''; } const x=r.stage+1; return i<x?'d':i===x?'n':''; };
+ const lis = all.map((s,i)=>{
+  const c = state(i), mark = c==='d'?'✓':c==='r'?'✕':c==='n'?'●':String(i+1);
+  let who = i===0 ? fd(r.created) : i===last ? (r.closed?fd(r.closed):'') : s.r==='requester'?'مقدم الطلب':s.r==='party'?'المستلم':ROLE_OF[s.r];
+  if(c==='n') who = 'الآن · '+who;
+  const inG = i>0 && c, outG = i<last && state(i+1);
+  return `<li><div class="ln"><i class="${i===0?'x':inG?'g':''}"></i><span class="dot ${c}">${mark}</span><i class="${i===last?'x':outG?'g':''}"></i></div><strong>${esc(s.l)}</strong><span class="muted">${esc(who)}</span></li>`;
+ }).join('');
+ return `<section class="card pad" aria-label="مراحل الطلب"><ol class="stages" style="grid-template-columns:repeat(${all.length},minmax(0,1fr))">${lis}</ol></section>`;
+}
+
+function field(f, pre, err){
+ const id = pre+f.k, v = sample(f);
+ let c;
+ if(f.t==='select') c = `<select class="inp" id="${id}" name="${f.k}">${f.o.map(o=>`<option ${o===v?'selected':''}>${esc(o)}</option>`).join('')}</select>`;
+ else if(f.t==='area') c = `<textarea class="inp" id="${id}" name="${f.k}" rows="2">${esc(v)}</textarea>`;
+ else c = `<input class="inp" id="${id}" name="${f.k}" value="${esc(v)}" ${f.t==='number'?'inputmode="numeric"':''} ${/^[0-9][0-9 ]+$/.test(String(v))?'dir="ltr" style="text-align:right"':''}>`;
+ return `<label class="f" for="${id}">${f.l}${c}${err?`<span class="err">${err}</span>`:''}</label>`;
+}
+
+function reqPage(){
+ const role = ui.role, r = st.reqs.find(x=>x.id===ui.id);
+ if(!r) return `<div class="card pad">الطلب غير موجود. <a href="#${role}-requests">رجوع للطلبات</a></div>`;
+ const s = S[r.svc], c = cur(r), mine = canAct(r, role);
+ const facts = s.f.map(f=>`<div><dt>${f.l}</dt><dd>${bd(r.data[f.k])}</dd></div>`).join('');
+ const execd = s.flow.flatMap(f=>f.in||[]).filter(f=>r.data[f.k]!==undefined).map(f=>`<div><dt>${f.l}</dt><dd>${bd(r.data[f.k])}</dd></div>`).join('');
+ let action = '';
+ if(mine){
+  const e = ui.errs;
+  action = `<section class="card pad act"><h2 style="font-size:17px;margin-bottom:6px">المطلوب منك: ${esc(c.l)}</h2><p class="muted" style="margin:0 0 14px">${c.k==='approve'?'راجع تفاصيل الطلب ثم اعتمده أو ارفضه مع ذكر السبب.':c.k==='sign'?'بتوقيعك تقرّ بصحة بيانات المحضر وحالة المركبة وقت التسليم.':'سجّل بيانات التنفيذ ثم أكمل المرحلة. القيم معبأة مسبقًا لتسهيل التجربة.'}</p>
+  <form id="actF" novalidate><div class="grid2" style="margin-bottom:14px">${(c.in||[]).map(f=>field(f,'a_',e[f.k])).join('')}</div>
+  <label class="f" for="a_note" style="margin-bottom:14px">ملاحظات ${c.k==='approve'?'أو سبب الرفض':'(اختياري)'}<textarea class="inp" id="a_note" rows="2"></textarea>${e.note?`<span class="err">${e.note}</span>`:''}</label>
+  <div style="display:flex;gap:10px;flex-wrap:wrap"><button type="submit" class="btn pri">${ico('check')}${c.btn||'اعتماد'}</button>${c.r!=='requester'?`<button type="button" class="btn rej" id="rejBtn">رفض مع ذكر السبب</button>`:''}</div></form></section>`;
+ } else if(r.status==='open'){
+  const who = Object.keys(ROLES).find(k=>canAct(r,k));
+  action = `<section class="card pad" style="display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between"><span>هذا الطلب الآن عند <b>${esc(whoNext(r))}</b> (${esc(c.l)}).</span>${who?`<button type="button" class="btn sm" data-go="${who}-req-${r.id}">افتحه بدور ${ROLES[who].l}</button>`:''}</section>`;
+ }
+ const log = r.log.slice().reverse().map(l=>`<li><span class="lg ${l.c==='r'?'r':l.c==='o'?'o':''}"></span><div><b>${esc(P[l.who]?.n||'')}</b> · ${esc(l.txt)}${l.note?`<div class="muted">“${esc(l.note)}”</div>`:''}<div class="muted">${fd(l.at)} · ${ago(l.at)}</div></div></li>`).join('');
+ return `<nav class="muted" aria-label="مسار التنقل"><a href="#${role}-home">الرئيسية</a> › <a href="#${role}-requests">الطلبات</a> › طلب #${r.id}</nav>
+ <div class="top"><div><h1>${esc(title(r))}</h1><span class="muted">طلب #${r.id} · ${esc(s.n)} · ${esc(BR[r.br])} · قُدّم ${fd(r.created)}</span></div>${statusChip(r)}</div>
+ ${stageBar(r)}${action}
+ <div class="cols"><div class="c3" style="display:flex;flex-direction:column;gap:18px"><section class="card pad"><h2 style="font-size:17px;margin-bottom:14px">تفاصيل الطلب</h2><dl class="facts">${facts}<div><dt>مقدم الطلب</dt><dd>${esc(P[r.by].n)} · ${esc(P[r.by].t)}</dd></div></dl></section>
+ ${execd?`<section class="card pad"><h2 style="font-size:17px;margin-bottom:14px">بيانات التنفيذ</h2><dl class="facts">${execd}</dl></section>`:''}
+ ${r.svc==='custody'?custodyChecks():''}</div>
+ <section class="card pad c2"><h2 style="font-size:17px;margin-bottom:8px">سجل الطلب</h2><ul class="log">${log}</ul></section></div>`;
+}
+function custodyChecks(){
+ const items = ['الاستمارة','مرآة يمنى','مرآة يسرى','كفر احتياطي','عدة الكفر','طفاية حريق','حقيبة إسعافات','مثلث تحذير','اللوحتان'];
+ return `<section class="card pad"><h2 style="font-size:17px;margin-bottom:14px">فحص المركبة ومحتوياتها</h2><div class="grid2" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px">${items.map((x,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;border:1px solid var(--line2);border-radius:8px;padding:6px 10px;font-size:14px"><span>${x}</span><span class="chip ${i===6?'c-open':'c-done'}">${i===6?'لا':'نعم'}</span></div>`).join('')}</div></section>`;
+}
+
+function newReq(){
+ const role = ui.role, k = ui.newSvc;
+ const allowed = Object.keys(S).filter(x=> x==='custody' ? ['support','head'].includes(role) : true);
+ const cards = allowed.map(x=>`<button type="button" class="svc ${k===x?'on':''}" data-svc="${x}"><span class="ic">${ico(S[x].ic,20)}</span><span><b>${S[x].n}</b><span class="muted">${S[x].d}</span></span></button>`).join('');
+ let form = '';
+ if(k){ const s = S[k];
+  form = `<section class="card pad" id="nf"><h2 style="font-size:18px;margin-bottom:4px">${s.n}</h2><p class="muted" style="margin:0 0 14px">المسار: ${['قُدّم الطلب',...s.flow.map(f=>f.l),'مكتمل'].map(esc).join(' ← ')}</p>
+  <form id="newF" novalidate><div class="grid2">${s.f.map(f=>field(f,'n_',ui.errs[f.k])).join('')}</div><div style="margin-top:16px;display:flex;gap:10px"><button class="btn pri" type="submit">${ico('check')}إرسال الطلب</button><button class="btn" type="button" data-svc="">إلغاء</button></div></form></section>`;
+ }
+ return `<div class="top"><div><h1>طلب جديد</h1><span class="muted">اختر الخدمة، وسيُوجَّه الطلب تلقائيًا إلى أول مرحلة في مسارها</span></div></div><div class="svcs">${cards}</div>${form}`;
+}
+
+function maint(){
+ const role = ui.role, L = st.reqs.filter(r=>r.svc==='maint');
+ const cols = [...S.maint.flow.map((f,i)=>({l:f.l, items:L.filter(r=>r.status==='open'&&r.stage===i)})), {l:'مكتمل', items:L.filter(r=>r.status==='closed')}];
+ return `<div class="top"><div><h1>صيانة المباني</h1><span class="muted">كل بلاغ في عمود مرحلته الحالية</span></div>${role==='head'||role==='support'?`<a class="btn pri" href="#${role}-new">${ico('plus')} بلاغ جديد</a>`:''}</div>
+ <div class="kan">${cols.map(c=>`<div class="kcol"><h3><span>${esc(c.l)}</span><span class="chip c-gray">${c.items.length}</span></h3>${c.items.map(r=>`<a class="kc" href="#${role}-req-${r.id}"><b>${esc(r.data.cat)} · ${esc(r.data.bld)}</b><span class="muted">${esc(r.data.desc)}</span><span style="display:flex;justify-content:space-between;align-items:center"><span class="muted">#${r.id} · ${ago(r.created)}</span>${r.data.pri&&r.status==='open'?`<span class="chip ${r.data.pri==='عادية'?'c-gray':'c-open'}">${esc(r.data.pri)}</span>`:''}</span></a>`).join('')||'<span class="muted" style="padding:4px">لا يوجد</span>'}</div>`).join('')}</div>`;
+}
+
+function purchases(){
+ const role = ui.role, L = st.reqs.filter(r=>flowOf(r).some(f=>f.r==='procurement'));
+ const pi = r => flowOf(r).findIndex(f=>f.r==='procurement');
+ const waiting = L.filter(r=>r.status==='open'&&r.stage===pi(r)), done = L.filter(r=>r.data.amount&&(r.status!=='open'||r.stage>pi(r)));
+ const total = done.reduce((s,r)=>s+Number(r.data.amount||0),0);
+ return `<div class="top"><div><h1>المشتريات</h1><span class="muted">عروض الأسعار لطلبات صيانة المركبات والمباني</span></div></div>
+ <div class="kpis"><div class="kpi"><span class="muted">بانتظار عرض سعر</span><strong style="color:var(--o)">${waiting.length}</strong></div><div class="kpi"><span class="muted">عروض معتمدة</span><strong>${done.length}</strong></div><div class="kpi"><span class="muted">إجمالي المعتمد</span><strong>${total.toLocaleString('en')} <span style="font-size:16px">ريال</span></strong></div></div>
+ <section class="card"><div class="hd"><h2>سجل عروض الأسعار</h2></div><div class="scroll"><table class="stack"><thead><tr><th>الطلب</th><th>الخدمة</th><th>الفرع</th><th>المورد</th><th>المبلغ</th><th>الحالة</th></tr></thead><tbody>${L.map(r=>`<tr class="click" data-go="${role}-req-${r.id}"><td><a href="#${role}-req-${r.id}">#${r.id}</a> ${esc(title(r))}</td><td>${esc(S[r.svc].n)}</td><td>${esc(BR[r.br])}</td><td>${esc(r.data.vendor&&(r.stage>pi(r)||r.status!=='open')?r.data.vendor:'—')}</td><td style="white-space:nowrap">${r.data.amount&&(r.stage>pi(r)||r.status!=='open')?Number(r.data.amount).toLocaleString('en')+' ريال':'—'}</td><td>${statusChip(r)}</td></tr>`).join('')}</tbody></table></div></section>`;
+}
+
+function assets(){
+ const a = ASSETS[ui.asset];
+ const cell = (v,i) => { if(ui.asset==='vehicles'&&(i===5||i===6)){ const c = v<0?'c-rej':v<45?'c-open':'c-done'; return `<span class="chip ${c}">${fd(Date.now()+v*DAY)}</span>`; } if(['n','s','e','w','hq'].includes(v)) return esc(BR[v]); if(v==='فعالة'||v==='متاحة') return `<span class="chip c-done">${v}</span>`; if(v==='موقوفة'||v==='في الصيانة') return `<span class="chip c-open">${v}</span>`; return bd(v); };
+ const rows = a.rows.filter(r=>!ui.br||r[2]===ui.br||r[1]===ui.br);
+ return `<div class="top"><div><h1>الأصول والبيانات</h1><span class="muted">سجلات الأصول مرتبطة بالفروع، والتنبيهات تُحسب من التواريخ</span></div></div>
+ <section class="card"><div class="filters"><div class="tabs">${Object.entries(ASSETS).map(([k,v])=>`<button type="button" class="tab ${ui.asset===k?'on':''}" data-asset="${k}">${v.l} (${v.rows.length})</button>`).join('')}</div><span style="flex:1"></span>
+ <select class="inp" style="width:auto" id="fBr" aria-label="الفرع"><option value="">كل الفروع</option>${Object.entries(BR).map(([k,v])=>`<option value="${k}" ${ui.br===k?'selected':''}>${v}</option>`).join('')}</select></div>
+ <div class="scroll"><table class="stack"><thead><tr>${a.cols.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${rows.map(r=>`<tr>${r.map((v,i)=>`<td>${cell(v,i)}</td>`).join('')}</tr>`).join('')||`<tr><td colspan="${a.cols.length}" class="empty">لا توجد سجلات في هذا الفرع</td></tr>`}</tbody></table></div></section>`;
+}
+
+function notifs(){
+ const role = ui.role, out = [];
+ tasks(role).forEach(r=>out.push({at:lastAt(r), t:`طلب #${r.id} «${title(r)}» بانتظار إجراءك: ${cur(r).l}`, id:r.id, c:'o'}));
+ st.reqs.filter(r=>r.by===me()).forEach(r=>r.log.slice(1).forEach(l=>out.push({at:l.at, t:`${P[l.who].n} ${l.txt} على طلبك #${r.id}`, id:r.id, c:l.c})));
+ if(['head','support','admin'].includes(role)) assetAlerts().slice(0,4).forEach((a,i)=>out.push({at:Date.now()-i*36e5*5, t:`${a.k}: ${a.s}`, c:a.c==='c-rej'?'r':'o'}));
+ out.sort((a,b)=>b.at-a.at);
+ return `<div class="top"><div><h1>الإشعارات</h1><span class="muted">ما يخصك فقط، بلا تكرار</span></div></div><section class="card">${out.map(n=>n.id?`<a class="row" href="#${role}-req-${n.id}"><span class="lg" style="width:10px;height:10px;border-radius:99px;background:${n.c==='r'?'var(--red)':n.c==='o'?'var(--o)':'var(--g)'}"></span><span class="t"><strong style="font-weight:500">${esc(n.t)}</strong><span class="muted">${ago(n.at)}</span></span></a>`:`<div class="row"><span style="width:10px;height:10px;border-radius:99px;background:${n.c==='r'?'var(--red)':'var(--o)'}"></span><span class="t"><strong style="font-weight:500">${esc(n.t)}</strong><span class="muted">${ago(n.at)}</span></span></div>`).join('')||'<div class="empty">لا توجد إشعارات</div>'}</section>`;
+}
+
+function admin(){
+ const tabs = [['users','المستخدمون'],['perm','الأدوار والصلاحيات'],['flow','إعدادات سير العمل'],['audit','سجل التدقيق']];
+ let body = '';
+ if(ui.adm==='users'){
+  const roleOf = id => (Object.entries(ROLES).find(([k,v])=>v.p===id)||[])[1]?.l || (P[id].t.startsWith('مدير')?'مدير مباشر':'موظف');
+  body = `<div class="scroll"><table class="stack"><thead><tr><th>الاسم</th><th>المسمى</th><th>الفرع</th><th>الدور</th><th>المدير المباشر</th><th>الحالة</th></tr></thead><tbody>${Object.entries(P).map(([id,p])=>`<tr><td>${esc(p.n)}</td><td>${esc(p.t)}</td><td>${esc(BR[p.b])}</td><td>${esc(roleOf(id))}</td><td>${p.b==='n'&&id!=='p2'?'خالد السبيعي':p.b==='s'&&id!=='p10'?'تركي المالكي':p.b==='e'&&id!=='p14'?'منيرة الدخيل':'ماجد القحطاني'}</td><td><span class="chip c-done">نشط</span></td></tr>`).join('')}</tbody></table></div>`;
+ } else if(ui.adm==='perm'){
+  const perms = [['تقديم الطلبات','employee manager head support'],['اعتماد طلبات الفريق','manager'],['اعتماد الطلبات الكبيرة وفرز البلاغات','head'],['تنفيذ الطلبات المعتمدة','support'],['عروض الأسعار والشراء','procurement'],['تنفيذ بلاغات الصيانة','tech'],['إدارة الأصول','head support admin'],['إدارة المستخدمين والإعدادات','admin'],['عرض كل الفروع','head support procurement admin']];
+  const rk = Object.keys(ROLES);
+  body = `<div class="scroll"><table><thead><tr><th>الصلاحية</th>${rk.map(k=>`<th style="text-align:center">${ROLES[k].l}</th>`).join('')}</tr></thead><tbody>${perms.map(([l,v])=>`<tr><td>${l}</td>${rk.map(k=>`<td style="text-align:center"><span class="check ${v.split(' ').includes(k)?'y':'n'}" aria-label="${v.split(' ').includes(k)?'نعم':'لا'}">${v.split(' ').includes(k)?'✓':'–'}</span></td>`).join('')}</tr>`).join('')}</tbody></table></div><p class="muted" style="padding:0 18px 14px">كل موظف يُعتمد طلبه من مديره المباشر، وموظفو الفروع من مدير الفرع.</p>`;
+ } else if(ui.adm==='flow'){
+  body = `<div class="scroll"><table class="stack"><thead><tr><th>الخدمة</th><th>مراحل الاعتماد</th><th>المدة المستهدفة (ساعة)</th><th>اعتماد المدير المباشر</th></tr></thead><tbody>${Object.entries(S).map(([k,s])=>{const c=st.cfg[k]; const hasMgr=s.flow.some(f=>f.r==='manager'); return `<tr><td><b>${s.n}</b></td><td class="muted">${s.flow.map(f=>esc(f.l)).join(' ← ')}</td><td><input class="inp" style="width:90px" type="number" min="1" data-sla="${k}" value="${c.sla}" aria-label="المدة المستهدفة لـ ${s.n}"></td><td>${hasMgr&&c.opt!==undefined?`<button type="button" class="sw ${c.opt?'on':''}" data-opt="${k}" aria-pressed="${c.opt}" aria-label="اعتماد المدير المباشر لـ ${s.n}"></button>`:'—'}</td></tr>`;}).join('')}</tbody></table></div><p class="muted" style="padding:0 18px 14px">التغييرات هنا تجريبية وتُحفظ في متصفحك فقط. المدة المستهدفة تُستخدم في مؤشر «متأخرة».</p>`;
+ } else {
+  const ev = st.reqs.flatMap(r=>r.log.map(l=>({...l, r}))).sort((a,b)=>b.at-a.at).slice(0,40);
+  body = `<div class="scroll"><table class="stack"><thead><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th><th>الطلب</th></tr></thead><tbody>${ev.map(e=>`<tr><td style="white-space:nowrap">${fd(e.at)} · ${ago(e.at)}</td><td>${esc(P[e.who]?.n)}</td><td>${esc(e.txt)}</td><td><a href="#admin-req-${e.r.id}">#${e.r.id}</a></td></tr>`).join('')}</tbody></table></div>`;
+ }
+ return `<div class="top"><div><h1>لوحة التحكم</h1><span class="muted">إدارة المستخدمين والصلاحيات ومسارات الاعتماد</span></div></div>
+ <section class="card"><div class="filters"><div class="tabs">${tabs.map(([k,l])=>`<button type="button" class="tab ${ui.adm===k?'on':''}" data-adm="${k}">${l}</button>`).join('')}</div></div>${body}</section>`;
+}
+
+function render(){
+ const app = document.getElementById('app');
+ if(!ui.role){ app.innerHTML = landing(); document.title = 'منصة الخدمات المساندة · نموذج عرض'; return; }
+ const V = {home, requests, req:reqPage, new:newReq, maint, purchases, assets, notifs, admin};
+ const fn = V[ui.view] || home;
+ app.innerHTML = shell(fn());
+ for(const t of app.querySelectorAll('table.stack')){ const hs=[...t.querySelectorAll('thead th')].map(h=>h.textContent); for(const tr of t.querySelectorAll('tbody tr')) [...tr.cells].forEach((c,i)=>{ if(c.colSpan===1) c.dataset.l=hs[i]||''; }); }
+ document.title = ROLES[ui.role].l + ' · منصة الخدمات المساندة';
+}
+
+/* ============ الإجراءات ============ */
+function advance(r, role, form, reject){
+ const c = cur(r); const note = form.querySelector('#a_note').value.trim(); ui.errs = {};
+ if(reject && !note){ ui.errs.note = 'اكتب سبب الرفض في خانة الملاحظات'; render(); document.getElementById('a_note')?.focus(); return; }
+ if(!reject){ for(const f of (c.in||[])){ const v = form.querySelector('#a_'+f.k).value.trim(); if(!v){ ui.errs[f.k]='هذا الحقل مطلوب'; } else r.data[f.k]=v; } if(Object.keys(ui.errs).length){ render(); return; } }
+ const who = me();
+ if(reject){ r.status='rejected'; r.log.push({at:Date.now(), who, txt:'رفض الطلب في مرحلة: '+c.l, note, c:'r'}); ui.toast={msg:`رُفض الطلب #${r.id} وأُبلغ مقدمه.`}; }
+ else {
+  r.log.push({at:Date.now(), who, txt:doneText(c), note, c:'g'}); r.stage++;
+  if(r.stage>=flowOf(r).length){ r.status='closed'; r.closed=Date.now(); r.log.push({at:Date.now()+1, who, txt:'أُغلق الطلب', c:'g'}); ui.toast={msg:`اكتمل الطلب #${r.id} وأُغلق، وأُبلغ مقدمه.`}; }
+  else { const nx = Object.keys(ROLES).find(k=>canAct(r,k)); ui.toast={msg:`تم. انتقل الطلب #${r.id} إلى «${esc(cur(r).l)}» عند ${esc(whoNext(r))}.`, role:nx, id:r.id}; }
+ }
+ save(); render();
+}
+function submitNew(form){
+ const k = ui.newSvc, s = S[k], data = {}; ui.errs = {};
+ s.f.forEach(f=>{ const v = form.querySelector('#n_'+f.k).value.trim(); if(!v) ui.errs[f.k]='هذا الحقل مطلوب'; data[f.k]=v; });
+ if(Object.keys(ui.errs).length){ render(); return; }
+ const by = me(); const r = {id:st.next++, svc:k, by, br:P[by].b, created:Date.now(), stage:0, status:'open', data, log:[{at:Date.now(), who:by, txt:'قدّم الطلب', c:'g'}]};
+ st.reqs.push(r); save(); ui.newSvc=null;
+ const nx = Object.keys(ROLES).find(x=>canAct(r,x));
+ ui.toast = {msg:`أُرسل الطلب #${r.id} إلى «${esc(cur(r).l)}».`, role:nx&&nx!==ui.role?nx:null, id:r.id, keep:true};
+ go(ui.role+'-req-'+r.id);
+}
+
+document.addEventListener('click', e=>{
+ const g = e.target.closest('[data-go]'); if(g && !e.target.closest('a[href]:not([data-go])')){ e.preventDefault(); const h=g.dataset.go; if(g.closest('.toast')) ui.toast=null; ui.errs={}; go(h); return; }
+ if(e.target.closest('.me a')){ e.preventDefault(); go(''); return; }
+ const t = e.target.closest('[data-tab]'); if(t){ ui.tab=t.dataset.tab; render(); return; }
+ const sv = e.target.closest('[data-svc]'); if(sv){ ui.newSvc = sv.dataset.svc||null; ui.errs={}; render(); document.getElementById('nf')?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'}); return; }
+ const as = e.target.closest('[data-asset]'); if(as){ ui.asset=as.dataset.asset; render(); return; }
+ const ad = e.target.closest('[data-adm]'); if(ad){ ui.adm=ad.dataset.adm; render(); return; }
+ const op = e.target.closest('[data-opt]'); if(op){ const c=st.cfg[op.dataset.opt]; c.opt=!c.opt; save(); render(); return; }
+ if(e.target.closest('#tClose')){ ui.toast=null; render(); return; }
+ if(e.target.closest('#rejBtn')){ const r = st.reqs.find(x=>x.id===ui.id); advance(r, ui.role, document.getElementById('actF'), true); return; }
+ if(e.target.closest('#resetBtn')){ st = build(); save(); ui.toast={msg:'أُعيدت البيانات الوهمية إلى حالتها الأولى.'}; render(); return; }
+});
+document.addEventListener('submit', e=>{
+ e.preventDefault();
+ if(e.target.id==='actF'){ const r = st.reqs.find(x=>x.id===ui.id); advance(r, ui.role, e.target, false); }
+ if(e.target.id==='newF') submitNew(e.target);
+});
+document.addEventListener('change', e=>{
+ if(e.target.id==='roleSel'){ ui.toast=null; const v = ui.view==='req'?`req-${ui.id}`:(navFor(e.target.value).some(n=>n[0]===ui.view)?ui.view:'home'); go(e.target.value+'-'+v); }
+ if(e.target.id==='fSvc'){ ui.svc=e.target.value; render(); }
+ if(e.target.id==='fBr'){ ui.br=e.target.value; render(); }
+ if(e.target.dataset.sla){ const n = Number(e.target.value); if(n>0){ st.cfg[e.target.dataset.sla].sla=n; save(); } }
+});
+document.addEventListener('input', e=>{
+ if(e.target.id==='fQ'){ ui.q=e.target.value; const pos=e.target.selectionStart; render(); const q=document.getElementById('fQ'); q.focus(); q.setSelectionRange(pos,pos); }
+});
+window.addEventListener('hashchange', ()=>{ if(ui.toast){ if(ui.toast.keep) ui.toast.keep=false; else ui.toast=null; } ui.errs={}; route(); });
+route();
+}
+</script>
+</body>
+</html>
